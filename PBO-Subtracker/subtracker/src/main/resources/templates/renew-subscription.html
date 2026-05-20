@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Perpanjang Langganan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>body { background-color: #f4f7f6; }</style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card border-0 shadow-sm p-4" style="border-radius: 20px;">
+                    <div class="text-center mb-4">
+                        <div class="bg-warning bg-opacity-25 text-warning rounded-circle d-inline-block p-3 mb-3">
+                            <i class="fa-solid fa-clock-rotate-left fa-2x"></i>
+                        </div>
+                        <h4 class="fw-bold">Perpanjang Langganan</h4>
+                        <p class="text-muted mb-0">Kamu memperpanjang <strong class="text-dark" th:text="${subscription.providerName}">Aplikasi</strong></p>
+                    </div>
+
+                    <form th:action="@{/subscription/renew/{id}(id=${subscription.id})}" method="post">
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">Pilih Tanggal Perpanjangan Baru</label>
+                            <input type="date" name="newRenewalDate" class="form-control form-control-lg bg-light" required>
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning text-dark fw-bold p-2"><i class="fa-solid fa-check me-1"></i> Konfirmasi Perpanjangan</button>
+                            <a href="/my-subscriptions" class="btn btn-light fw-bold">Kembali</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

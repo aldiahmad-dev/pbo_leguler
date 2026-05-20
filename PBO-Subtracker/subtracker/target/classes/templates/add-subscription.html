@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - SubTracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #f4f7f6; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        .navbar-admin { background: #2c3e50; border-bottom: 3px solid #f1c40f; }
+        .card-stat { border: none; border-radius: 15px; transition: transform 0.3s ease; }
+        .card-stat:hover { transform: translateY(-5px); }
+        .table-container { background: white; border-radius: 15px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); border: none; }
+        .badge-role { border-radius: 8px; padding: 6px 12px; font-size: 0.75rem; font-weight: 600; }
+        .btn-action { border-radius: 8px; padding: 5px 10px; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-admin shadow-sm p-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/home">
+                <i class="fa-solid fa-user-shield text-warning me-2"></i> SubTracker <span class="badge bg-warning text-dark ms-2" style="font-size: 0.6rem;">ADMIN</span>
+            </a>
+            <div class="d-flex align-items-center">
+                <a href="/home" class="btn btn-outline-light btn-sm me-3">
+                    <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Home
+                </a>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-danger btn-sm fw-bold">
+                        <i class="fa-solid fa-power-off me-1"></i> Keluar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row mb-4">
+            <div class="col-md-12 text-center text-md-start">
+                <h2 class="fw-bold text-dark">Dashboard Control Center</h2>
+                <p class="text-muted">Kelola otorisasi pengguna dan pantau beban data sistem secara real-time.</p>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-5">
+            <div class="col-md-6">
+                <div class="card card-stat shadow-sm border-0">
+                    <div class="card-body p-4 d-flex align-items-center">
+                        <div class="bg-primary bg-opacity-10 p-4 rounded-circle me-4">
+                            <i class="fa-solid fa-users-gear fa-2x text-primary"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-1 text-uppercase fw-bold small" style="letter-spacing: 1px;">Pengguna Terdaftar</p>
+                            <h2 class="fw-bold mb-0" th:text="${totalUsers} + ' Akun'">0 Akun</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card card-stat shadow-sm border-0">
+                    <div class="card-body p-4 d-flex align-items-center">
+                        <div class="bg-success bg-opacity-10 p-4 rounded-circle me-4">
+                            <i class="fa-solid fa-database fa-2x text-success"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-1 text-uppercase fw-bold small" style="letter-spacing: 1px;">Data Langganan</p>
+                            <h2 class="fw-bold mb-0" th:text="${totalData} + ' Entri'">0 Data</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-5">
+            <div class="col-12">
+                <div class="table-container">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+                        <h5 class="fw-bold mb-0"><i class="fa-solid fa-users text-primary me-2"></i> Manajemen Pengguna</h5>
+                        <div class="input-group style='width: 300px;'">
+                            <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted"></i></span>
+                            <input type="text" class="form-control border-start-0 ps-0" placeholder="Cari username...">
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-light">
+                                <tr class="text-muted small uppercase">
+                                    <th class="ps-3">ID</th>
+                                    <th>Username</th>
+                                    <th>Hak Akses</th>
+                                    <th>Status Akun</th>
+                                    <th class="text-center">Tindakan</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="u : ${users}">
+                                    <td class="ps-3 text-muted" th:text="${'#' + u.id}">#1</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-secondary bg-opacity-10 rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 35px; height: 35px;">
+                                                <i class="fa-solid fa-user text-secondary"></i>
+                                            </div>
+                                            <span class="fw-bold text-dark" th:text="${u.username}">Username</span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-info text-dark badge-role" th:text="${u.role}">ROLE_USER</span>
+                                    </td>
+                                    <td>
+                                        <span th:if="${u.enabled}" class="badge bg-success-subtle text-success border border-success-subtle px-3 py-2">
+                                            <i class="fa-solid fa-check-circle me-1"></i> Aktif
+                                        </span>
+                                        <span th:if="${!u.enabled}" class="badge bg-danger-subtle text-danger border border-danger-subtle px-3 py-2">
+                                            <i class="fa-solid fa-ban me-1"></i> Banned
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group gap-2">
+                                            <a th:href="@{/admin/user/ban/{id}(id=${u.id})}" 
+                                                th:class="${u.enabled ? 'btn btn-sm btn-outline-danger btn-action' : 'btn btn-sm btn-outline-success btn-action'}"
+                                                th:title="${u.enabled ? 'Ban User' : 'Unban User'}">
+                                                <i th:class="${u.enabled ? 'fa-solid fa-user-slash' : 'fa-solid fa-user-check'}"></i>
+                                                <span th:text="${u.enabled ? ' Ban' : ' Aktifkan'}"></span>
+                                            </a>
+                                            <button class="btn btn-sm btn-light btn-action text-muted" title="Log Aktivitas">
+                                                <i class="fa-solid fa-clock-rotate-left"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr th:if="${#lists.isEmpty(users)}">
+                                    <td colspan="5" class="text-center py-5 text-muted">Belum ada pengguna terdaftar.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

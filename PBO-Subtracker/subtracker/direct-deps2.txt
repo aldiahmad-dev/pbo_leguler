@@ -1,0 +1,23 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] ----------------------< com.smartsubs:subtracker >----------------------
+[INFO] Building subtracker 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] --- dependency:3.6.1:list (default-cli) @ subtracker ---
+[INFO] 
+[INFO] The following files have been resolved:
+[INFO]    org.springframework.boot:spring-boot-starter-web:jar:3.2.5:compile -- module spring.boot.starter.web [auto]
+[INFO]    org.springframework.boot:spring-boot-starter-thymeleaf:jar:3.2.5:compile -- module spring.boot.starter.thymeleaf [auto]
+[INFO]    org.springframework.boot:spring-boot-starter-data-jpa:jar:3.2.5:compile -- module spring.boot.starter.data.jpa [auto]
+[INFO]    com.mysql:mysql-connector-j:jar:8.3.0:runtime -- module mysql.connector.j (auto)
+[INFO]    org.springframework.boot:spring-boot-starter-security:jar:3.2.5:compile -- module spring.boot.starter.security [auto]
+[INFO]    commons-io:commons-io:jar:2.11.0:compile -- module org.apache.commons.io [auto]
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  5.270 s
+[INFO] Finished at: 2026-05-09T18:47:35+07:00
+[INFO] ------------------------------------------------------------------------

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beranda - SubTracker</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* CONFIG VARIABLE WARNA */
+        :root {
+            --bg-body: #f8fafc;
+            --bg-card: #ffffff;
+            --nav-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+        }
+
+        [data-bs-theme="dark"] {
+            --bg-body: #0f172a;
+            --bg-card: #1e293b;
+            --nav-bg: #1e293b;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+        }
+
+        body { 
+            background-color: var(--bg-body); 
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif; 
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* NAVBAR & TEXT */
+        .nav-custom { background: var(--nav-bg); border-bottom: 1px solid var(--border-color); }
+        .navbar-brand { font-size: 1.25rem; }
+        
+        /* WIDGET CARD */
+        .widget-card { 
+            border-radius: 20px;
+            border: none;
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            transition: transform 0.2s ease;
+        }
+
+        /* CAROUSEL - HAPUS PANAH SAMPING */
+        .carousel-control-prev, 
+        .carousel-control-next { 
+            display: none !important; 
+        }
+
+        /* INDIKATOR TITIK BAWAH TENGAH */
+        .carousel-indicators [data-bs-target] {
+            width: 10px; height: 10px; border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.4); border: none;
+            margin: 0 5px;
+        }
+        .carousel-indicators .active { 
+            background-color: white; 
+            width: 22px; 
+            border-radius: 10px; 
+        }
+
+        /* FORCE WHITE TEXT INSIDE CAROUSEL CARD */
+        .carousel-item .card { color: white !important; border-radius: 20px; border: none; }
+        .carousel-item .card h2, .carousel-item .card h3, 
+        .carousel-item .card p, .carousel-item .card span { color: white !important; }
+
+        /* DARK MODE TOGGLE */
+        #darkModeToggle {
+            width: 38px; height: 38px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; border: 1px solid var(--border-color);
+            background: var(--bg-card); color: var(--text-main); transition: 0.2s;
+        }
+        #darkModeToggle:hover { background: #4F46E5; color: white; }
+
+        .progress { background-color: var(--border-color); border-radius: 50px; height: 12px; overflow: hidden; }
+        .brand-logo { width: 60px; height: 60px; border-radius: 12px; background: white; object-fit: cover; }
+        .glass-badge { background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.3); }
+        
+        h3.fw-bold { color: var(--text-main); }
+        .text-secondary { color: var(--text-muted) !important; }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg nav-custom sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="/home">
+                <i class="fa-solid fa-layer-group me-2"></i>SubTracker
+            </a>
+            <div class="d-flex align-items-center">
+                <div id="darkModeToggle" class="rounded-circle me-3 shadow-sm">
+                    <i class="fa-solid fa-moon" id="themeIcon"></i>
+                </div>
+                <span class="text-muted me-3 small d-none d-md-block">
+                    Halo, <strong th:text="${username}">User</strong> 👋
+                </span>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button type="submit" class="btn btn-sm btn-outline-danger rounded-pill px-3">
+                        <i class="fa-solid fa-power-off"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-4">
+            <div class="col-12">
+                <h3 class="fw-bold mb-1">Dashboard Pengeluaran</h3>
+                <p class="text-secondary small">Kelola semua langganan digital dalam satu genggaman.</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div id="subCarousel" class="carousel slide widget-card shadow-lg overflow-hidden" data-bs-ride="carousel">
+                    <div class="carousel-indicators mb-0" style="bottom: 15px;">
+                        <button th:each="sub, iterStat : ${subscriptions}" type="button" 
+                                data-bs-target="#subCarousel" 
+                                th:data-bs-slide-to="${iterStat.index}" 
+                                th:class="${iterStat.first} ? 'active' : ''"></button>
+                    </div>
+
+                    <div class="carousel-inner">
+                        <div th:each="sub, iterStat : ${subscriptions}" 
+                             th:class="${iterStat.first} ? 'carousel-item active' : 'carousel-item'"
+                             data-bs-interval="5000">
+                            
+                            <div class="card border-0 p-4" 
+                                 th:style="${sub.providerName.contains('Spotify')} ? 'background: linear-gradient(135deg, #1DB954 0%, #191414 100%);' : 
+                                           (${sub.providerName.contains('YouTube')} ? 'background: linear-gradient(135deg, #FF0000 0%, #282828 100%);' : 
+                                           (${sub.providerName.contains('Netflix')} ? 'background: linear-gradient(135deg, #E50914 0%, #000000 100%);' : 
+                                           'background: linear-gradient(135deg, #4F46E5 0%, #3B82F6 100%);'))"
+                                 style="min-height: 220px;">
+                                
+                                <div class="card-body">
+                                    <div class="row align-items-center">
+                                        <div class="col-8">
+                                            <div class="d-flex align-items-center mb-3">
+                                                <img th:src="${sub.imageUrl}" class="brand-logo me-3 shadow-sm">
+                                                <div>
+                                                    <span class="badge glass-badge mb-1 small">Tagihan Terdekat</span>
+                                                    <h2 class="fw-bold mb-0" th:text="${sub.providerName}">Provider</h2>
+                                                </div>
+                                            </div>
+                                            <p class="mb-0 opacity-75">Jatuh tempo: <strong th:text="${sub.getDaysLeft()} + ' Hari'"></strong></p>
+                                        </div>
+                                        <div class="col-4 text-end">
+                                            <h3 class="fw-bold mb-0" th:text="'Rp ' + ${#numbers.formatDecimal(sub.price, 0, 'POINT', 0, 'COMMA')}"></h3>
+                                            <p class="small opacity-50 mb-0">BULAN INI</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card widget-card shadow-sm h-100 p-3">
+                    <p class="text-muted small fw-bold mb-2">TOTAL PENGELUARAN</p>
+                    <h3 class="fw-bold mb-3" th:text="'Rp ' + ${#numbers.formatDecimal(totalSpending, 0, 'POINT', 0, 'COMMA')}"></h3>
+                    <span class="badge bg-primary-subtle text-primary py-2 px-3 rounded-pill" style="width: fit-content;" 
+                          th:text="${totalSubs} + ' Layanan Aktif'"></span>
+                </div>
+            </div>
+
+            <div class="col-md-8">
+                <div class="card widget-card shadow-sm p-3">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <p class="text-muted small fw-bold mb-0">LIMIT ANGGARAN</p>
+                        <a th:href="@{/my-subscriptions}" class="btn btn-sm btn-primary rounded-pill px-4">Kelola Layanan</a>
+                    </div>
+                    
+                    <div th:with="safeBudget=${budgetLimit ?: 1000000}, percent=${totalSpending > 0 ? (totalSpending / safeBudget) * 100 : 0}">
+                        <div class="progress mb-2">
+                            <div th:class="${percent >= 90} ? 'progress-bar bg-danger' : 'progress-bar bg-primary'" 
+                                 role="progressbar" 
+                                 th:style="'width: ' + ${percent > 100 ? 100 : percent} + '%'">
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <small class="text-muted fw-bold" th:text="'Pemakaian: ' + ${#numbers.formatDecimal(percent, 1, 0)} + '%'"></small>
+                            <small class="text-muted" th:text="'Limit: Rp ' + ${#numbers.formatDecimal(safeBudget, 0, 'POINT', 0, 'COMMA')}"></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 mb-5">
+                <div class="card widget-card shadow-sm p-4">
+                    <h6 class="fw-bold mb-4 text-muted"><i class="fa-solid fa-chart-line me-2"></i>ANALISIS PENGELUARAN BULANAN</h6>
+                    <div style="height: 300px;">
+                        <canvas id="expenseChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:inline="javascript">
+        // DARK MODE CONTROLLER
+        const themeBtn = document.getElementById('darkModeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const html = document.documentElement;
+
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        html.setAttribute('data-bs-theme', savedTheme);
+        if(savedTheme === 'dark') themeIcon.classList.replace('fa-moon', 'fa-sun');
+
+        themeBtn.addEventListener('click', () => {
+            let newTheme = html.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-bs-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            location.reload(); // Reload to sync chart grid colors
+        });
+
+        // CHART CONFIG
+        const isDark = savedTheme === 'dark';
+        const ctx = document.getElementById('expenseChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: /*[[${chartLabels}]]*/ ['Jan', 'Feb', 'Mar'],
+                datasets: [{
+                    label: 'Pengeluaran',
+                    data: /*[[${chartData}]]*/ [0, 0, 0],
+                    borderColor: '#4F46E5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 4,
+                    pointBackgroundColor: '#4F46E5'
+                }]
+            },
+            options: { 
+                responsive: true, 
+                maintainAspectRatio: false, 
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { 
+                        grid: { color: isDark ? '#334155' : '#f1f5f9' }, 
+                        ticks: { color: isDark ? '#94a3b8' : '#64748b' } 
+                    },
+                    x: { 
+                        grid: { display: false },
+                        ticks: { color: isDark ? '#94a3b8' : '#64748b' } 
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
